@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminContentController;
-use App\Http\Controllers\ReplicateController;
+use App\Http\Controllers\ImageEditController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -10,7 +10,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::middleware('throttle:edit-image-1-per-minute')->post('/ai/editImage', [ReplicateController::class, 'editImage'])->withoutMiddleware(VerifyCsrfToken::class);
+Route::middleware('throttle:edit-image-1-per-minute')->post('/ai/editImage', [ImageEditController::class, 'editImage'])->withoutMiddleware(VerifyCsrfToken::class);
 
 Route::prefix('admin')->group(function () {
     Route::get('/', [AdminAuthController::class, 'create'])->name('admin.login');

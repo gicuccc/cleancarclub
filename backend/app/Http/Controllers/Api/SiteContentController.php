@@ -15,6 +15,10 @@ class SiteContentController extends Controller
                 $section->key => $section->content ?? [],
             ]);
 
+        $sections->put('ai', [
+            'image_driver' => config('services.ai_image.driver', 'replicate'),
+        ]);
+
         return response()->json($sections);
     }
 }

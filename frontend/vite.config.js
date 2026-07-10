@@ -9,4 +9,11 @@ export default defineConfig({
           tailwindcss()
       ],
     assetsInclude: ['**/*.glb'],
+    server: {
+        // Any *.up.railway.app subdomain, so redeploys/renames keep working
+        allowedHosts: ['.up.railway.app'],
+    },
+    preview: {
+        allowedHosts: ['.up.railway.app'],
+    },
 })

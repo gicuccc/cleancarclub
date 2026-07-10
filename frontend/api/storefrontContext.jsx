@@ -51,6 +51,7 @@ export default function StorefrontProvider ({children}) {
     const [serviceSections, setServiceSections] = useState(fallbackServices);
     const [portfolioImages, setPortfolioImages] = useState(fallbackPortfolioImages);
     const [aiColors, setAiColors] = useState(fallbackAiColors);
+    const [aiImageDriver, setAiImageDriver] = useState("replicate");
     const [userCountry, setUserCountry] = useState(null);
     const [userLanguage, setUserLanguage] = useState(null);
     const [error, setError] = useState(false);
@@ -178,6 +179,8 @@ export default function StorefrontProvider ({children}) {
                 .map(normalizeAiColor)
                 .filter(Boolean);
             setAiColors(nextAiColors.length ? nextAiColors : fallbackAiColors);
+
+            setAiImageDriver(data?.ai?.image_driver === "google" ? "google" : "replicate");
         } catch (siteContentError) {
             console.error("Failed to load backend site content", siteContentError);
         }
@@ -1135,6 +1138,7 @@ export default function StorefrontProvider ({children}) {
             serviceSections,
             portfolioImages,
             aiColors,
+            aiImageDriver,
             cartDiscountCode,
             sendContactEmail,
             predictiveSearch,

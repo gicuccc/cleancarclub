@@ -39,4 +39,23 @@ return [
         'token' => env('REPLICATE_API_TOKEN'),
     ],
 
+    'ai_image' => [
+        // 'replicate' (flux-kontext-dev) or 'google' (Nano Banana Pro via Vertex AI)
+        'driver' => env('AI_IMAGE_DRIVER', 'replicate'),
+    ],
+
+    'gemini' => [
+        'driver' => env('GEMINI_DRIVER', 'vertex'),
+        'image_model' => env('GEMINI_IMAGE_MODEL', 'gemini-3-pro-image-preview'),
+        'simulate' => env('GEMINI_SIMULATE', false),
+        'simulate_delay_seconds' => env('GEMINI_SIMULATE_DELAY_SECONDS', 10),
+        'image_size' => env('GEMINI_IMAGE_SIZE', '2K'),
+        'aspect_ratio' => env('GEMINI_ASPECT_RATIO'),
+        'vertex' => [
+            'project_id' => env('VERTEX_PROJECT_ID'),
+            'location' => env('VERTEX_LOCATION', 'global'),
+            'credentials_json' => env('VERTEX_CREDENTIALS_JSON'),
+        ],
+    ],
+
 ];

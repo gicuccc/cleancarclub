@@ -26,13 +26,19 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         default-mysql-client \
         git \
+        libfreetype6-dev \
+        libjpeg62-turbo-dev \
         libonig-dev \
         libpng-dev \
+        libwebp-dev \
         libxml2-dev \
         libzip-dev \
         unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install \
         bcmath \
+        exif \
+        gd \
         pcntl \
         pdo_mysql \
         zip \
@@ -54,6 +60,8 @@ RUN mkdir -p \
         storage/framework/views \
     && chown -R www-data:www-data bootstrap/cache storage
 
+RUN chmod +x deploy.sh
+
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["./deploy.sh"]

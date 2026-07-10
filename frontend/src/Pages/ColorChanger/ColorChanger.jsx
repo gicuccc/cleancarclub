@@ -12,23 +12,25 @@ import 'swiper/css/effect-cards';
 import 'swiper/css/autoplay';
 import imageUpload from "../../assets/imag_upload.png";
 import image from "../../assets/image.png";
-import rotate from "../../assets/rotate.png";
 import {StorefrontContext} from "../../../api/storefrontContext.jsx";
 
 function ColorChanger() {
-    const {aiColors} = useContext(StorefrontContext);
+    const {aiColors, aiImageDriver} = useContext(StorefrontContext);
+    const isGoogleDriver = aiImageDriver === "google";
 
     const containerRef = useRef(null);
     const comparisonRef = useRef(null);
     const compareDragActiveRef = useRef(false);
+    const swiperRef = useRef(null);
 
 
     const [file, setFile] = useState(null);
     const [coloredCar, setColoredCar] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [imageAngle, setImageAngle] = useState(0);
     const [error, setError] = useState(false);
     const [color, setColor] = useState(null);
+    const [finish, setFinish] = useState("gloss");
+    const [colorListOpen, setColorListOpen] = useState(false);
     const [colors, setColors] = useState([]);
     const [brightness, setBrightness] = useState(null);
     const [activeIndex, setActiveIndex] = useState(0);
@@ -101,7 +103,6 @@ function ColorChanger() {
     }, []);
 
     const handleFileChange = (e) => {
-        setImageAngle(0);
         console.log(e.target.files[0]);
         setColoredCar(null);
         setComparePosition(50);
@@ -115,9 +116,15 @@ function ColorChanger() {
 
     const selectedColorConfig = colors.find((item) => item.key === color) || colors[activeIndex] || null;
     const selectedColorLabel = capitalizeFirstLetter(color);
-    const selectedToneLabel = selectedColorConfig?.supportsTones && brightness
-        ? `${capitalizeFirstLetter(brightness)} ${selectedColorLabel}`
-        : selectedColorLabel;
+    // With the Google driver the cards offer a paint finish (gloss/satin)
+    // instead of the light/dark tone variants
+    const selectedToneLabel = isGoogleDriver
+        ? (selectedColorLabel ? `${capitalizeFirstLetter(finish)} ${selectedColorLabel}` : "")
+        : (selectedColorConfig?.supportsTones && brightness
+            ? `${capitalizeFirstLetter(brightness)} ${selectedColorLabel}`
+            : selectedColorLabel);
+
+    const canGenerate = Boolean(color);
 
     const getPreviewColor = (colorCard) => {
         if (!colorCard?.supportsTones) {
@@ -201,6 +208,29 @@ function ColorChanger() {
         }
     }
 
+    const downloadResult = async () => {
+        if (!coloredCar) {
+            return;
+        }
+
+        const extension = coloredCar.split(".").pop()?.split("?")[0] || "png";
+
+        try {
+            const response = await fetch(coloredCar);
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `cleancarclub-${Date.now()}.${extension}`;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        } catch {
+            window.open(coloredCar, "_blank");
+        }
+    };
+
     const [fileUrl, setFileUrl] = useState(null);
 
     useEffect(() => {
@@ -236,7 +266,8 @@ function ColorChanger() {
                 <div className="text-[30px] md:text-[30px] w-full self-start ">Schimba culoarea masinii tale</div>
                 <div className="grid md:h-full md:grid-flow-col justify-items-center items-center w-full md:max-w-500 gap-5 pb-10 ">
                     <div className="relative grid justify-items-center items-center md:gap-20 gap-10 w-full">
-                        <div className='w-35 md:w-40 z-100 '>
+                        <div className="flex flex-col items-center justify-center gap-8 w-full z-100">
+                        <div className="w-35 md:w-40 z-100">
                             <Swiper
                                 effect="cards"
                                 cardsEffect={{
@@ -247,6 +278,7 @@ function ColorChanger() {
                                 }}
                                 grabCursor
                                 modules={[EffectCards]}
+                                onSwiper={(swiper) => { swiperRef.current = swiper; }}
                                 onSlideChange={(swiper) => {
                                     const nextColor = colors[swiper.activeIndex];
                                     setActiveIndex(swiper.activeIndex);
@@ -275,7 +307,24 @@ function ColorChanger() {
                                             transition={{ type: "spring", stiffness: 300, damping: 15 }}
                                         >
                                             <div className="absolute bottom-0 w-full h-5 bg-white z-[1]" />
-                                            {colorCard.supportsTones ? (
+                                            {isGoogleDriver ? (
+                                                <div className="grid justify-items-center items-center grid-flow-col absolute bottom-[20px] text-white w-full h-[30px] md:text-[15px] text-[12px] bg-[rgba(0,0,0,0.5)] z-[3]">
+                                                    <Motion.div
+                                                        onTap={() => { selectColor(colorCard); setFinish("gloss"); }}
+                                                        whileHover={{cursor:'pointer'}}
+                                                        className={`justify-items-center items-center grid w-full ${(color === colorCard.key && finish === 'gloss') ? "bg-[rgba(0,0,0,0.3)]" : "bg-[rgba(255,255,255,0.3)]"} h-full`}
+                                                    >
+                                                        Gloss
+                                                    </Motion.div>
+                                                    <Motion.div
+                                                        onTap={() => { selectColor(colorCard); setFinish("satin"); }}
+                                                        whileHover={{cursor:'pointer'}}
+                                                        className={`justify-items-center items-center grid w-full ${(color === colorCard.key && finish === 'satin') ? "bg-[rgba(0,0,0,0.3)]" : "bg-[rgba(255,255,255,0.3)]"} h-full`}
+                                                    >
+                                                        Satin
+                                                    </Motion.div>
+                                                </div>
+                                            ) : colorCard.supportsTones ? (
                                                 <div className="grid justify-items-center items-center grid-flow-col absolute bottom-[20px] text-white w-full h-[30px] md:text-[15px] text-[12px] bg-[rgba(0,0,0,0.5)] z-[3]">
                                                     <Motion.div
                                                         onTap={() => selectColor(colorCard, "light")}
@@ -307,24 +356,77 @@ function ColorChanger() {
                             </Swiper>
 
                         </div>
-                        <div className=" grid grid-flow-col grid-cols-4 md:grid-flow-row md:grid-cols-4 justify-items-center items-center gap-5 md:self-center">
-                            <Motion.div className={`${color && file ? "brightness-100 " : "brightness-20 pointer-events-none"} md:justify-self-center md:w-auto w-full col-span-3 md:col-span-3 grid justify-items-center `} whileHover={{cursor:"pointer"}} onClick={() => generateImage(file)}>
-                                <PixelCard colors="#FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #8B00FF"  className="h-20 md:w-full w-full md:max-w-100 bg-[rgba(0,0,0,0.6)]" variant="pink">
-                                    {file ?
-                                        <div className="absolute">
-                                            <div className="text-[17px]">Schimba culoarea in</div>
-                                            <div className="text-[17px]">"{selectedToneLabel}"</div>
-                                        </div>:
-                                        <div className="absolute">
-                                            <div className="text-[17px]">Incarca o imagine</div>
-                                            <div className="text-[17px]">cu masina ta</div>
+                        <div className="relative z-120 w-full md:max-w-100">
+                            <div
+                                onClick={() => setColorListOpen((open) => !open)}
+                                className="flex items-center justify-between gap-3 px-5 py-4.5 cursor-pointer rounded-[15px] bg-[rgba(0,0,0,0.6)] backdrop-blur-xl border border-white/10 text-[13px] select-none"
+                            >
+                                <div className="text-[11px] uppercase tracking-[0.15em] text-white/60 text-left">Apasa pentru toate culorile</div>
+                                <span
+                                    className="w-5 h-5 rounded-[5px] border border-white/30 shrink-0"
+                                    style={{backgroundColor: getPreviewColor(selectedColorConfig)}}
+                                />
+                            </div>
+                            {colorListOpen && (
+                                <div className="absolute top-full left-0 mt-2 w-full max-h-[160px] overflow-y-auto rounded-[15px] bg-[rgba(0,0,0,0.85)] backdrop-blur-xl border border-white/10 z-130">
+                                    {colors.map((colorCard, index) => (
+                                        <div
+                                            key={colorCard.key}
+                                            onClick={() => {
+                                                swiperRef.current?.slideTo(index);
+                                                selectColor(colorCard);
+                                                setColorListOpen(false);
+                                            }}
+                                            className={`flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-white/10 text-[13px] text-left ${activeIndex === index ? "bg-white/15" : ""}`}
+                                        >
+                                            <span
+                                                className="w-5 h-5 rounded-[5px] border border-white/30 shrink-0"
+                                                style={{backgroundColor: getPreviewColor(colorCard)}}
+                                            />
+                                            {capitalizeFirstLetter(colorCard.key)}
                                         </div>
-                                    }
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        </div>
+                        {!file ? (
+                            <label
+                                htmlFor="file-upload"
+                                className={`${canGenerate ? "brightness-100 " : "brightness-20 pointer-events-none"} w-full md:max-w-100 h-20 rounded-[25px] bg-[rgba(0,0,0,0.5)] flex cursor-pointer items-center justify-center gap-4 text-center`}
+                            >
+                                <div className={`w-10 h-10 z-100 bg-cover bg-center bg-no-repeat `}
+                                     style={{ backgroundImage: `url(${imageUpload})` }}
+                                />
+                                <div className="text-[17px] text-left">
+                                    <div>Incarca o imagine</div>
+                                    <div>cu masina ta</div>
+                                </div>
+                                {!loading ?
+                                    <input
+                                        id="file-upload"
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/*"
+                                        onChange={handleFileChange}
+                                    />
+                                    :
+                                    null
+                                }
+                            </label>
+                        ) : (
+                        <div className=" grid grid-flow-col grid-cols-4 md:grid-flow-row md:grid-cols-4 justify-items-center items-center gap-5 md:self-center w-full">
+                            <Motion.div className={`${canGenerate ? "brightness-100 " : "brightness-20 pointer-events-none"} md:justify-self-center md:w-auto w-full col-span-3 md:col-span-3 grid justify-items-center `} whileHover={{cursor:"pointer"}} onClick={() => generateImage(file)}>
+                                <PixelCard colors="#FF0000, #FF7F00, #FFFF00, #00FF00, #0000FF, #4B0082, #8B00FF"  className="h-20 md:w-full w-full md:max-w-100 bg-[rgba(0,0,0,0.6)]" variant="pink">
+                                    <div className="absolute">
+                                        <div className="text-[17px]">Schimba culoarea in</div>
+                                        <div className="text-[17px]">"{selectedToneLabel}"</div>
+                                    </div>
                                 </PixelCard>
                             </Motion.div>
                             <label
                                 htmlFor="file-upload"
-                                className={`${color ? "brightness-100 " : "brightness-20 pointer-events-none"} rounded-[25px] bg-[rgba(0,0,0,0.5)] md:justify-self-center justify-self-end  p-5 flex cursor-pointer flex-col items-center justify-center  text-center`}
+                                className={`${canGenerate ? "brightness-100 " : "brightness-20 pointer-events-none"} rounded-[25px] bg-[rgba(0,0,0,0.5)] md:justify-self-center justify-self-end  p-5 flex cursor-pointer flex-col items-center justify-center  text-center`}
                             >
                                 <div className={`w-10 h-10 z-100 bg-cover bg-center bg-no-repeat `}
                                      style={{ backgroundImage: `url(${imageUpload})` }}
@@ -342,16 +444,19 @@ function ColorChanger() {
                                 }
                             </label>
                         </div>
+                        )}
                     </div>
 
                     <div
-                        className={`${color ? "brightness-100 " : "brightness-20 pointer-events-none"} w-full rounded-[20px] bg-[rgba(0,0,0,0.7)]  flex flex-col items-center justify-center  text-center  overflow-hidden md:w-[60vw] md:max-w-200 md:h-[70vh] h-[40vh] p-0`}
+                        className={`${canGenerate ? "brightness-100 " : "brightness-20 pointer-events-none"} w-full rounded-[20px] bg-[rgba(0,0,0,0.7)]  flex flex-col items-center justify-center  text-center  overflow-hidden md:w-[60vw] md:max-w-200 md:h-[70vh] h-[40vh] p-0`}
                     >
-                        {file || coloredCar ?
-                        <Motion.div whileTap={{scale:1.2}} className="z-100 bottom-5 right-5 absolute bg-[rgba(0,0,0,0.2)] p-3 backdrop-blur-2xl rounded-[15px]" whileHover={{cursor:"pointer"}} onClick={()=>{setImageAngle(imageAngle === 360 ? 0 : imageAngle+90)}}>
-                            <Motion.div  className={`w-7 h-7 bg-cover bg-center bg-no-repeat`}
-                                         style={{ backgroundImage: `url(${rotate})` }}
-                            />
+                        {coloredCar && !loading ?
+                        <Motion.div whileTap={{scale:1.2}} className="z-100 bottom-5 left-5 absolute bg-[rgba(0,0,0,0.2)] p-3 backdrop-blur-2xl rounded-[15px]" whileHover={{cursor:"pointer"}} onClick={downloadResult}>
+                            <svg className="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M12 3v12" />
+                                <path d="m6 11 6 6 6-6" />
+                                <path d="M4 21h16" />
+                            </svg>
                         </Motion.div> : null}
                         {!file && !coloredCar ?
                             <div className={`w-10 h-10 z-100 bg-cover bg-center bg-no-repeat `}
@@ -359,15 +464,7 @@ function ColorChanger() {
                             />
                             : (loading ? <span className="text-sm font-medium absolute">Gererare in curs</span> : null)}
                         {coloredCar || file ?
-                            <Motion.div
-                                className="w-full h-full"
-                                animate={{ rotate: imageAngle }}
-                                transition={{
-                                    type: "spring",
-                                    stiffness: 40,   // how strong the spring is
-                                    damping: 10,      // how much it resists bounciness
-                                }}
-                            >
+                            <div className="w-full h-full">
                                 {coloredCar && fileUrl ? (
                                     <div
                                         ref={comparisonRef}
@@ -430,7 +527,7 @@ function ColorChanger() {
                                 ) : (
                                     <img src={coloredCar ? coloredCar : fileUrl} className={`${loading ? "brightness-50" : null} max-h-full max-w-full w-full h-full rounded-2xl object-cover mx-auto`}/>
                                 )}
-                            </Motion.div>
+                            </div>
                             :null}
                         {!loading ?
                             null
