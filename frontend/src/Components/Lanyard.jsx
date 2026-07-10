@@ -7,7 +7,7 @@ import { BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphe
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 
 // replace with your own imports, see the usage snippet for details
-import cardGLB from "../assets/card_ccc.glb";
+import cardGLB from "../assets/card_CCC.glb";
 import lanyard from "../assets/ccc_lanyard.png";
 
 import * as THREE from 'three';

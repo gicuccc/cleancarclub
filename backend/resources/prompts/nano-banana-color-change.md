@@ -7,6 +7,7 @@ You are performing a photorealistic car repaint edit on the provided photo.
 ## Strict rules — what may change
 
 - Change ONLY the color of the car's painted body panels to the requested color.
+- If the requested color is given as a hex code, match that exact hue precisely as automotive paint, applying the requested finish (gloss or satin).
 - Adapt paint reflections, highlights, and color bounce on the body so the new color looks physically real under the photo's existing lighting.
 
 ## Strict rules — what must NOT change

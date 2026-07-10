@@ -178,7 +178,12 @@ function ColorChanger() {
     async function generateImage(image) {
         setLoading(true);
         const formData = new FormData();
-        formData.append("prompt", `Change the car color to ${selectedToneLabel} ,keep all other details the same and keep the image aspect ration the same as the original image.`);
+        // Google (Nano Banana) gets the exact hex code of the selected color;
+        // Replicate keeps the original name-based prompt
+        const promptText = isGoogleDriver
+            ? `Change the car color to the exact automotive paint color with hex code ${getPreviewColor(selectedColorConfig)} with a ${finish} paint finish, keep all other details the same and keep the image aspect ratio the same as the original image.`
+            : `Change the car color to ${selectedToneLabel} ,keep all other details the same and keep the image aspect ration the same as the original image.`;
+        formData.append("prompt", promptText);
         formData.append("image", image);
 
         try {
