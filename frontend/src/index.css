@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@tailwind utilities;
+
+html, body { background: #0b0b0b; } /* match your Silk base */
+
+
+
+@font-face {
+    font-family: TikTokSans;
+    src: url("./assets/fonts/tiktoksans.ttf") format('truetype');
+}
+
+@font-face {
+    font-family: GoodTimes;
+    src: url("./assets/fonts/good-times.otf") format('opentype');
+}
+
+@font-face {
+    font-family: EurostileExtended;
+    src: url("./assets/fonts/EurostileExtended.ttf") format('truetype');
+}
+
+@font-face {
+    font-family: BoldEuro;
+    src: url("./assets/fonts/EurostileExtendedBold.ttf") format('truetype');
+}
+
+@theme {
+    --color-mint-200: oklch(0.72 0.11 178);
+    --font-clash-tiktoksans: "TikTokSans", "sans-serif";
+    --font-clash-goodtimes: "GoodTimes";
+    --font-clash-eurostileextended: "EurostileExtended";
+    --font-clash-eurobold: "BoldEuro";
+}
+
+@tailwind utilities;
+
+@keyframes marquee {
+    0%   { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+
+.animate-marquee {
+    animation: marquee 15s linear infinite;
+}
+
+@layer utilities {
+    .mask-sides {
+        -webkit-mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+        mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+    }
+}

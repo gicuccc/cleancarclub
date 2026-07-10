@@ -1,0 +1,24 @@
+.logo-text
+{
+    background-image: url('../assets/logo_transparent 1.svg');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+
+.logo
+{
+    background-image: url('../assets/CCC_icon_white.svg');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.account
+{
+    background-image: url('../assets/icons/account.svg');
+    background-size: 100%;
+    background-repeat: no-repeat;
+    background-position: center;
+}
